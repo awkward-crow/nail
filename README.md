@@ -4,11 +4,24 @@ A runnable reference for Rust gotchas. Each example covers one area where Rust
 surprises people — broken patterns are shown in `// COMPILE ERROR:` comments
 alongside working fixes, with runtime output that makes the behaviour visible.
 
-```
+```sh
 cargo run --example 01_ownership
 cargo run --example 02_borrowing
-# etc.
 ```
+
+## Contents
+
+1. [Ownership and Move Semantics](#01--ownership-and-move-semantics)
+2. [Borrowing, &mut Exclusivity, and Drop Order](#02--borrowing-mut-exclusivity-and-drop-order)
+3. [Lifetimes and `'static`](#03--lifetimes-and-static)
+4. [Closures: Capture Mode and Fn Traits](#04--closures-capture-mode-and-fn-traits)
+5. [Integer Overflow, `as` Truncation, and `usize`](#05--integer-overflow-as-truncation-and-usize)
+6. [Iterators: Variants and Laziness](#06--iterators-variants-and-laziness)
+7. [Option and Result: Conversions and `?`](#07--option-and-result-conversions-and-)
+8. [Trait Objects: `dyn Trait` and Object Safety](#08--trait-objects-dyn-trait-and-object-safety)
+9. [Strings: `&str` vs `String` and UTF-8 Indexing](#09--strings-str-vs-string-and-utf-8-indexing)
+10. [Async: Lazy Futures, Sequential Await, and Send](#10--async-lazy-futures-sequential-await-and-send)
+11. [Shadowing, `#[derive]`, and `impl` vs `dyn`](#11--shadowing-derive-and-impl-vs-dyn)
 
 ---
 
@@ -528,3 +541,7 @@ for n in 01 02 03 04 05 06 07 08 09 10 11; do
     cargo run -q --example $(ls examples/${n}_*.rs | xargs basename -s .rs)
 done
 ```
+
+
+
+#### end
