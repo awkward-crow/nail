@@ -557,5 +557,10 @@ done
 ```
 
 
+---
 
-#### end
+## Acknowledgements
+
+The examples and explanations in this repository were written with the help of
+[Claude Code](https://claude.com/claude-code).
+
