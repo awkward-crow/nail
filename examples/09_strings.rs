@@ -18,8 +18,14 @@ fn main() {
     println!("slice   = {slice}");
 
     // &str cannot outlive the data it points to.
-    // COMPILE ERROR: returns a reference to a local String that will be dropped
+    // COMPILE ERROR[E0106]: missing lifetime specifier
     // fn bad() -> &str { &String::from("temp") }
+    // ^ with no input reference, elision has nothing to tie the output to.
+    //
+    // "Fixing" that by writing `-> &'static str` just reveals the real problem:
+    // COMPILE ERROR[E0515]: cannot return reference to temporary value
+    // fn bad() -> &'static str { &String::from("temp") }
+    // ^ the String is dropped when the function returns, so the &str would dangle.
 
     // Fix: return an owned String, or accept and return &str from a parameter
     println!("greeting: {}", greet("world"));

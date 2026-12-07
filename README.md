@@ -18,7 +18,7 @@ cargo run --example 02_borrowing
 5. [Integer Overflow, `as` Truncation, and `usize`](#05--integer-overflow-as-truncation-and-usize)
 6. [Iterators: Variants and Laziness](#06--iterators-variants-and-laziness)
 7. [Option and Result: Conversions and `?`](#07--option-and-result-conversions-and-)
-8. [Trait Objects: `dyn Trait` and Object Safety](#08--trait-objects-dyn-trait-and-object-safety)
+8. [Trait Objects: `dyn Trait` and Dyn Compatibility](#08--trait-objects-dyn-trait-and-dyn-compatibility)
 9. [Strings: `&str` vs `String` and UTF-8 Indexing](#09--strings-str-vs-string-and-utf-8-indexing)
 10. [Async: Lazy Futures, Sequential Await, and Send](#10--async-lazy-futures-sequential-await-and-send)
 11. [Shadowing, `#[derive]`, and `impl` vs `dyn`](#11--shadowing-derive-and-impl-vs-dyn)
@@ -339,7 +339,7 @@ fn parse_and_double(s: &str) -> Result<i32, ParseIntError> {
 
 ---
 
-## 08 — Trait Objects: `dyn Trait` and Object Safety
+## 08 — Trait Objects: `dyn Trait` and Dyn Compatibility
 
 `dyn Trait` is *unsized* — the compiler does not know its size at compile time.
 It cannot live on the stack directly; it must be behind a pointer:
@@ -361,21 +361,37 @@ size of &i32      = 8 bytes
 size of &dyn Draw = 16 bytes
 ```
 
-**Object safety.** Not every trait can be used as `dyn Trait`. A trait with
-generic methods is not object-safe, because the compiler cannot build a vtable
-that covers all possible type instantiations:
+**Dyn compatibility** (called *object safety* before Rust 1.83). Not every
+trait can be used as `dyn Trait`. Methods callable through `dyn` must not be
+generic over types, return `Self`, or lack a `self` receiver. A trait with a
+generic method is not dyn compatible, because the compiler cannot build a
+vtable that covers all possible type instantiations:
 
 ```rust
 trait Converter {
-    fn convert<T: Display>(&self, val: T) -> String; // generic — not object-safe
+    fn convert<T: Display>(&self, val: T) -> String; // generic — not dyn compatible
 }
 
-// COMPILE ERROR:
+// COMPILE ERROR[E0038]: the trait `Converter` is not dyn compatible
 let _: Box<dyn Converter> = Box::new(MyConverter);
 ```
 
 Fix: split the trait into non-generic variants with concrete types in their
 signatures, or use an enum to dispatch between a known set of types.
+
+Or keep the method and opt it out of the vtable with `where Self: Sized`. The
+trait stays dyn compatible; that one method just can't be called through `dyn`:
+
+```rust
+trait Describe {
+    fn name(&self) -> String;
+    fn describe<T: Display>(&self, val: T) -> String where Self: Sized { /* ... */ }
+}
+
+let d: Box<dyn Describe> = Box::new(MyConverter); // fine
+d.name();         // fine
+// d.describe(42); // COMPILE ERROR: the `describe` method cannot be invoked on a trait object
+```
 
 **`impl Trait` vs `dyn Trait`.**
 

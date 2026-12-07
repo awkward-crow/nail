@@ -8,7 +8,7 @@ fn main() {
     println!("  05_integers       — overflow, as truncation, usize");
     println!("  06_iterators      — iter variants, lazy evaluation");
     println!("  07_option_result  — ok(), ok_or(), transpose(), ?");
-    println!("  08_traits         — dyn Trait sizing, object safety");
+    println!("  08_traits         — dyn Trait sizing, dyn compatibility");
     println!("  09_strings        — &str vs String, UTF-8 indexing");
     println!("  10_async          — lazy futures, Send bounds");
     println!("  11_misc           — shadowing, derive, impl vs dyn");

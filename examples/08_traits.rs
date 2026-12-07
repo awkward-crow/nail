@@ -28,25 +28,30 @@ fn main() {
     println!("size of &dyn Draw   = {} bytes", std::mem::size_of::<&dyn Draw>());
     println!("size of Box<dyn Draw> = {} bytes", std::mem::size_of::<Box<dyn Draw>>());
 
-    println!("\n=== Object Safety ===");
+    println!("\n=== Dyn Compatibility (formerly \"Object Safety\") ===");
 
-    // Not every trait can be used as `dyn Trait`. A trait must be "object-safe":
-    //   - No generic methods (vtable can't encode a generic)
-    //   - No methods returning `Self`
-    //   - No associated functions without `self`
+    // Not every trait can be used as `dyn Trait`. A trait must be "dyn compatible"
+    // (the term was "object safe" before Rust 1.83). Methods callable through
+    // `dyn Trait` must not:
+    //   - be generic over types (vtable can't encode every instantiation)
+    //   - return `Self` (the caller doesn't know the concrete size)
+    //   - lack a `self` receiver (associated functions have nothing to dispatch on)
     //
-    // The `Converter` trait below is NOT object-safe because `convert` is generic.
+    // Escape hatch: add `where Self: Sized` to an offending method. It is then
+    // left out of the vtable — callable on concrete types, but not via dyn —
+    // and the rest of the trait stays dyn compatible.
+    //
+    // The `Converter` trait below is NOT dyn compatible because `convert` is generic.
 
-    // COMPILE ERROR: `Converter` cannot be made into an object
+    // COMPILE ERROR[E0038]: the trait `Converter` is not dyn compatible
     // let _: Box<dyn Converter> = Box::new(StringConverter);
-    // ^ the trait `Converter` cannot be made into an object
 
-    // The concrete type works fine — object safety only matters for dyn usage
+    // The concrete type works fine — dyn compatibility only matters for dyn usage
     let c = StringConverter;
     println!("Converter::convert(\"hello\"): {}", c.convert("hello"));
     println!("Converter::convert(42):      {}", c.convert(42i32));
 
-    // Fix: split into non-generic traits, one per input type
+    // Fix 1: split into non-generic traits, one per input type
     let converters: Vec<Box<dyn ConvertStr>> = vec![
         Box::new(StringConverter),
         Box::new(UpperConverter),
@@ -54,6 +59,13 @@ fn main() {
     for conv in &converters {
         println!("ConvertStr: {}", conv.convert_str("world"));
     }
+
+    // Fix 2: keep the generic method but opt it out of dyn with `where Self: Sized`
+    let d: Box<dyn Describe> = Box::new(StringConverter);
+    println!("Describe::name via dyn: {}", d.name());
+    // COMPILE ERROR: the `describe` method cannot be invoked on a trait object
+    // d.describe(42);
+    println!("Describe::describe on concrete type: {}", StringConverter.describe(42));
 
     println!("\n=== impl Trait vs dyn Trait ===");
 
@@ -88,7 +100,7 @@ impl Draw for Rect {
     fn draw(&self) { println!("  Rect({}x{})", self.w, self.h); }
 }
 
-// NOT object-safe: generic method — vtable can't encode all instantiations
+// NOT dyn compatible: generic method — vtable can't encode all instantiations
 trait Converter {
     fn convert<T: std::fmt::Display>(&self, val: T) -> String;
 }
@@ -101,13 +113,29 @@ impl Converter for StringConverter {
     }
 }
 
-// Object-safe equivalent: concrete type in the signature
+// Dyn-compatible equivalent: concrete type in the signature
 trait ConvertStr {
     fn convert_str(&self, s: &str) -> String;
 }
 
 impl ConvertStr for StringConverter {
     fn convert_str(&self, s: &str) -> String { format!("converted: {s}") }
+}
+
+// Dyn compatible despite a generic method: `where Self: Sized` removes
+// `describe` from the vtable, so it can't be called through `dyn Describe`.
+trait Describe {
+    fn name(&self) -> String;
+    fn describe<T: std::fmt::Display>(&self, val: T) -> String
+    where
+        Self: Sized,
+    {
+        format!("{} describes {val}", self.name())
+    }
+}
+
+impl Describe for StringConverter {
+    fn name(&self) -> String { "StringConverter".to_string() }
 }
 
 struct UpperConverter;
