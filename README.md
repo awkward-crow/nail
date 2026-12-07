@@ -127,12 +127,17 @@ let owned = String::from("heap-allocated");
 needs_static(&owned); // works — String owns its data, holds no borrows
 ```
 
-A struct that holds a reference does *not* satisfy `'static`:
+A struct that holds a *non-static* reference does not satisfy `'static`:
 
 ```rust
 struct Wrapper<'a> { s: &'a str }
-// needs_static(&Wrapper { s: "hi" }); // COMPILE ERROR
+
+let text = String::from("hello");
+// needs_static(&Wrapper { s: &text }); // COMPILE ERROR: `text` does not live long enough
 ```
+
+Note that it depends on the reference, not the type: `Wrapper { s: "hi" }` is
+a `Wrapper<'static>` (string literals are `&'static str`), so it *does* pass.
 
 This comes up most often with `std::thread::spawn`, which requires its closure
 to be `'static` because the thread may outlive the caller. `move` fixes it by
