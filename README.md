@@ -85,13 +85,22 @@ println!("{r}"); // last use of r — borrow ends here
 s.push_str(" world"); // mutable borrow is now fine
 ```
 
-**Temporary lifetime gotcha.** A temporary value created in a `let` statement
-drops at the end of that statement's semicolon. You cannot hold a reference to
-it past that point.
+**Temporary lifetime gotcha.** A temporary value normally drops at the end of
+the statement that created it, so you cannot hold a reference to it past the
+semicolon — with one exception. When `&temp` is the direct initializer of a
+`let`, *temporary lifetime extension* keeps it alive as long as the binding:
 
 ```rust
-// COMPILE ERROR: temporary dropped while borrowed
-let s: &str = &String::from("temp");
+let s: &str = &String::from("temp"); // compiles — temporary is extended
+println!("{s}");
+```
+
+Extension does not reach through a method call, so this similar-looking line
+fails:
+
+```rust
+// COMPILE ERROR: temporary value dropped while borrowed
+let s: &str = String::from("temp").as_str();
 println!("{s}");
 ```
 

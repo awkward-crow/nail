@@ -46,22 +46,24 @@ fn main() {
 
     println!("\n=== Temporary Lifetime Gotcha ===");
 
-    // A temporary created in a `let` binding drops at the END OF THE STATEMENT.
-    // This means you cannot borrow a temporary and hold the reference past the `;`.
+    // A temporary normally drops at the END OF THE STATEMENT that created it.
+    //
+    // Exception — temporary lifetime extension: when `&temp` is the direct
+    // initializer of a `let`, the temporary lives as long as the binding.
+    // So this compiles, even though it looks like it shouldn't:
+    let s: &str = &String::from("extended temporary");
+    println!("s = {s}  (temporary was extended to the binding's scope)");
 
-    // COMPILE ERROR: temporary value dropped while borrowed
-    // let s: &str = &String::from("temporary");
+    // Extension does NOT apply when the borrow comes from a method call on the
+    // temporary — the String is freed at the `;` and `s` would dangle.
+    // COMPILE ERROR[E0716]: temporary value dropped while borrowed
+    // let s: &str = String::from("temporary").as_str();
     // println!("{s}");
 
     // Fix: give the owned value a name so its lifetime spans the borrow
     let owned = String::from("not temporary");
-    let s: &str = &owned;
+    let s: &str = owned.as_str();
     println!("s = {s}  (owned lives long enough)");
-
-    // But in some expressions, temporaries are extended to the enclosing statement:
-    // This works because the temporary is promoted to the let binding's scope:
-    let words = "hello world".split_whitespace().collect::<Vec<_>>();
-    println!("words = {words:?}");
 }
 
 struct PrintOnDrop(&'static str);
