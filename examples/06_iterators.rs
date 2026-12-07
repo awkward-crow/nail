@@ -56,9 +56,16 @@ fn main() {
     println!("\n=== Footgun: Forgetting to Consume ===");
 
     // If you build an iterator chain but never consume it, nothing runs.
-    // The compiler warns about unused iterators, but it's easy to miss.
+    //
+    // Iterator adapters are #[must_use], so a bare unconsumed chain warns:
+    //   (0..3).inspect(|x| println!("{x}"));
+    //   warning: unused `Inspect` that must be used
+    //     = note: iterators are lazy and do nothing unless consumed
+    //
+    // But binding it to an underscore name SILENCES that warning — and the
+    // compiler's own help text suggests `let _ = ...`. Now the bug is silent:
     let _forgotten = (0..3).inspect(|x| println!("  THIS WON'T PRINT: {x}"));
-    println!("(nothing printed above — _forgotten was never consumed)");
+    println!("(nothing printed above, and no warning — _forgotten was never consumed)");
 
     // Always consume with collect(), for_each(), sum(), any(), find(), etc.
     println!("Consuming with for_each:");

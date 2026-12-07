@@ -278,9 +278,17 @@ let chain = (0..5)
 let result: Vec<i32> = chain.collect(); // NOW it runs
 ```
 
-Building a chain and forgetting to consume it is a silent bug — no error, no
-output. Use `.for_each()` when you want side effects and aren't collecting a
-value.
+Building a chain and forgetting to consume it does nothing at runtime. Adapters
+are `#[must_use]`, so a bare unconsumed chain gets a warning ("iterators are
+lazy and do nothing unless consumed") — but binding it to `_` or an
+underscore-prefixed name silences the warning, and the compiler's own help
+text suggests exactly that:
+
+```rust
+let _forgotten = (0..3).inspect(|x| println!("{x}")); // no output, no warning
+```
+
+Use `.for_each()` when you want side effects and aren't collecting a value.
 
 ---
 
