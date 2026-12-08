@@ -56,13 +56,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let maybe: Option<i32> = Some(5);
     println!("map:       {:?}", maybe.map(|x| x * 2));
-    println!("and_then:  {:?}", maybe.and_then(|x| if x > 3 { Some(x) } else { None }));
-    println!("unwrap_or: {}", none.unwrap_or(99));
-    println!("unwrap_or_else: {}", none.unwrap_or_else(|| 42));
+    // and_then: the closure itself returns an Option (checked_div is None for x == 0)
+    println!("and_then:  {:?}", maybe.and_then(|x| 10i32.checked_div(x)));
 
-    let res: Result<i32, &str> = Err("oops");
-    println!("map_err:   {:?}", res.map_err(|e| format!("wrapped: {e}")));
-    println!("unwrap_or: {}", res.unwrap_or(0));
+    // clippy flags unwrapping values it can see are None/Err; here that is the point
+    #[allow(clippy::unnecessary_literal_unwrap, clippy::unnecessary_lazy_evaluations)]
+    {
+        println!("unwrap_or: {}", none.unwrap_or(99));
+        println!("unwrap_or_else: {}", none.unwrap_or_else(|| 42));
+
+        let res: Result<i32, &str> = Err("oops");
+        println!("map_err:   {:?}", res.map_err(|e| format!("wrapped: {e}")));
+        println!("unwrap_or: {}", res.unwrap_or(0));
+    }
 
     Ok(())
 }
