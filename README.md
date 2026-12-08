@@ -555,12 +555,20 @@ Forgetting `Debug` means `{:?}` won't compile. Forgetting `PartialEq` means
 ## Running all examples
 
 ```sh
-for n in 01 02 03 04 05 06 07 08 09 10 11; do
-    echo "=== example $n ==="
-    cargo run -q --example $(ls examples/${n}_*.rs | xargs basename -s .rs)
+for f in examples/*.rs; do
+    name=$(basename "$f" .rs)
+    echo "=== $name ==="
+    cargo run -q --example "$name"
 done
 ```
 
+Every `// COMPILE ERROR` in the examples has a matching case in
+`tests/compile_fail/` that checks the code really fails with that error. Run
+them with:
+
+```sh
+cargo test
+```
 
 ---
 
