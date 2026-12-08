@@ -25,7 +25,8 @@ fn main() {
         print!("{x} "); // x: i32
     }
     println!();
-    // COMPILE ERROR: v3 was moved into the iterator
+    // COMPILE ERROR[E0382]: borrow of moved value: `v3` (moved by .into_iter())
+    // (checked by tests/compile_fail/06_use_after_into_iter.rs)
     // println!("{v3:?}");
 
     // `for x in collection` is sugar for `for x in collection.into_iter()`.

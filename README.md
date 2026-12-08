@@ -265,7 +265,7 @@ Three methods, three different things:
 ```rust
 let v = vec![1, 2, 3];
 for x in v { ... }     // v consumed
-// println!("{v:?}");  // COMPILE ERROR
+// println!("{v:?}");  // COMPILE ERROR[E0382]: borrow of moved value: `v`
 ```
 
 **Iterator adapters are lazy.** `.map()`, `.filter()`, `.take()`, and friends

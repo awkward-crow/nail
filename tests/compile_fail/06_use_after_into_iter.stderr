@@ -1,0 +1,20 @@
+error[E0382]: borrow of moved value: `v3`
+ --> tests/compile_fail/06_use_after_into_iter.rs:7:16
+  |
+3 |     let v3 = vec![10, 20, 30];
+  |         -- move occurs because `v3` has type `Vec<i32>`, which does not implement the `Copy` trait
+4 |     for x in v3.into_iter() {
+  |                 ----------- `v3` moved due to this method call
+...
+7 |     println!("{v3:?}");
+  |                ^^ value borrowed here after move
+  |
+note: `std::iter::IntoIterator::into_iter` takes ownership of the receiver `self`, which moves `v3`
+ --> $RUST/core/src/iter/traits/collect.rs
+  |
+  |     fn into_iter(self) -> Self::IntoIter;
+  |                  ^^^^
+help: you can `clone` the value and consume it, but this might not be your desired behavior
+  |
+4 |     for x in v3.clone().into_iter() {
+  |                ++++++++
