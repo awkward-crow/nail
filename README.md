@@ -33,7 +33,7 @@ the original binding is gone.
 ```rust
 let s1 = String::from("hello");
 let s2 = s1;          // s1 is moved
-// println!("{s1}");  // COMPILE ERROR: value borrowed after move
+// println!("{s1}");  // COMPILE ERROR[E0382]: borrow of moved value: `s1`
 ```
 
 Fix: `.clone()` if you need both, or restructure so one binding owns the value.
