@@ -348,7 +348,7 @@ fn parse_and_double(s: &str) -> Result<i32, ParseIntError> {
 It cannot live on the stack directly; it must be behind a pointer:
 
 ```rust
-// COMPILE ERROR: dyn Draw has no known size
+// COMPILE ERROR[E0277]: the size for values of type `dyn Draw` cannot be known at compilation time
 let shape: dyn Draw = Circle { radius: 1.0 };
 
 // Fix: use Box, & , or Arc

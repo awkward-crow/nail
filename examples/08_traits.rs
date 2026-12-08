@@ -4,7 +4,9 @@ fn main() {
     // `dyn Trait` is unsized — the compiler doesn't know how large it is at compile time.
     // It CANNOT live on the stack directly; it must be behind a pointer.
 
-    // COMPILE ERROR: `dyn Draw` doesn't have a known size at compile-time
+    // COMPILE ERROR[E0277]: the size for values of type `dyn Draw` cannot be known
+    // at compilation time (plus E0308 mismatched types: `Circle` is not `dyn Draw`)
+    // (checked by tests/compile_fail/08_dyn_on_stack.rs)
     // let shape: dyn Draw = Circle { radius: 1.0 };
 
     // Fix: use Box<dyn Trait> (heap), &dyn Trait (borrowed), Arc<dyn Trait> (shared)
@@ -44,6 +46,7 @@ fn main() {
     // The `Converter` trait below is NOT dyn compatible because `convert` is generic.
 
     // COMPILE ERROR[E0038]: the trait `Converter` is not dyn compatible
+    // (checked by tests/compile_fail/08_not_dyn_compatible.rs)
     // let _: Box<dyn Converter> = Box::new(StringConverter);
 
     // The concrete type works fine — dyn compatibility only matters for dyn usage
@@ -63,7 +66,8 @@ fn main() {
     // Fix 2: keep the generic method but opt it out of dyn with `where Self: Sized`
     let d: Box<dyn Describe> = Box::new(StringConverter);
     println!("Describe::name via dyn: {}", d.name());
-    // COMPILE ERROR: the `describe` method cannot be invoked on a trait object
+    // COMPILE ERROR (no error code): the `describe` method cannot be invoked on a trait object
+    // (checked by tests/compile_fail/08_sized_method_via_dyn.rs)
     // d.describe(42);
     println!("Describe::describe on concrete type: {}", StringConverter.describe(42));
 

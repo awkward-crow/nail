@@ -1,0 +1,8 @@
+error: the `describe` method cannot be invoked on a trait object
+  --> tests/compile_fail/08_sized_method_via_dyn.rs:22:7
+   |
+ 6 |         Self: Sized,
+   |               ----- this has a `Sized` requirement
+...
+22 |     d.describe(42);
+   |       ^^^^^^^^

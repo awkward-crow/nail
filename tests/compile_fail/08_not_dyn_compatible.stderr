@@ -1,0 +1,16 @@
+error[E0038]: the trait `Converter` is not dyn compatible
+  --> tests/compile_fail/08_not_dyn_compatible.rs:15:20
+   |
+15 |     let _: Box<dyn Converter> = Box::new(StringConverter);
+   |                    ^^^^^^^^^ `Converter` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/08_not_dyn_compatible.rs:3:8
+   |
+ 2 | trait Converter {
+   |       --------- this trait is not dyn compatible...
+ 3 |     fn convert<T: std::fmt::Display>(&self, val: T) -> String;
+   |        ^^^^^^^ ...because method `convert` has generic type parameters
+   = help: consider moving `convert` to another trait
+   = help: only type `StringConverter` implements `Converter`; consider using it directly instead.
