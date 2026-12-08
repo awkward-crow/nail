@@ -70,12 +70,14 @@ fn main() {
 
     // Always consume with collect(), for_each(), sum(), any(), find(), etc.
     println!("Consuming with for_each:");
+    // clippy would fold the print into for_each; inspect is kept to show it now runs
+    #[allow(clippy::inspect_for_each)]
     (0..3).inspect(|x| print!("{x} ")).for_each(|_| {});
     println!();
 
     println!("\n=== Common Iterator Methods ===");
 
-    let nums = vec![1, 2, 3, 4, 5];
+    let nums = [1, 2, 3, 4, 5];
 
     println!("sum:    {}", nums.iter().sum::<i32>());
     println!("max:    {:?}", nums.iter().max());
@@ -96,7 +98,7 @@ fn main() {
     println!("zip:    {paired:?}");
 
     // flat_map
-    let words = vec!["hello world", "foo bar"];
+    let words = ["hello world", "foo bar"];
     let all_words: Vec<_> = words.iter().flat_map(|s| s.split(' ')).collect();
     println!("flat_map: {all_words:?}");
 }
