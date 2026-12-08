@@ -2,5 +2,5 @@
 # rustc's exact error text. To upgrade: change the version, run
 # `TRYBUILD=overwrite cargo test`, and review the snapshot diff.
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 components = ["clippy", "rust-src"] # rust-src: snapshots quote std source
