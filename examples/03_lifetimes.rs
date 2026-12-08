@@ -18,6 +18,7 @@ fn main() {
 
     // A struct with a reference inside does NOT satisfy 'static,
     // because it contains a borrowed reference that may dangle.
+    #[allow(dead_code)] // `s` is never read: Wrapper only exists to hold a borrow
     struct Wrapper<'a> {
         s: &'a str,
     }

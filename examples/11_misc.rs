@@ -65,6 +65,7 @@ fn main() {
     println!("sorted points: {points:?}");
 }
 
+#[allow(dead_code)] // `x` is never read: NoDerives only exists to lack derives
 struct NoDerives { x: i32 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
