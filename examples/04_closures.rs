@@ -16,9 +16,10 @@ fn main() {
     print_s(); // fine to call multiple times — s is still borrowed
     println!("s after closure: {s}"); // still accessible
 
-    // COMPILE ERROR: closure may outlive the function, but s doesn't
+    // COMPILE ERROR[E0373]: closure may outlive the current function, but it borrows `s`
+    // (the thread might outlive this stack frame;
+    //  checked by tests/compile_fail/04_spawn_without_move.rs)
     // std::thread::spawn(|| println!("{s}")).join().unwrap();
-    // ^ s is borrowed, but the thread might outlive this stack frame
 
     // Fix: `move` forces the closure to take ownership
     let s2 = String::from("world");
@@ -54,7 +55,8 @@ fn main() {
         println!("consumed: {n}");
     };
     consume();
-    // COMPILE ERROR: cannot move out of `consume` — already consumed
+    // COMPILE ERROR[E0382]: use of moved value: `consume`
+    // (checked by tests/compile_fail/04_fnonce_called_twice.rs)
     // consume();
 
     println!("\n=== Trait Hierarchy ===");
@@ -76,15 +78,18 @@ fn main() {
     println!("make_adder(7)(3) = {}", adder(3));
 
     // Can't use `impl Fn` when returning different closure types from branches:
-    // COMPILE ERROR: if/else arms have different types
-    // fn pick(flag: bool) -> impl Fn(i32) -> i32 {
-    //     if flag { |x| x + 1 } else { |x| x * 2 }
+    // COMPILE ERROR[E0308]: `if` and `else` have incompatible types
+    // (checked by tests/compile_fail/04_impl_fn_different_closures.rs)
+    // fn pick(flag: bool, n: i32) -> impl Fn(i32) -> i32 {
+    //     if flag { move |x| x + n } else { move |x| x * n }
     // }
+    // Note: without captures (`|x| x + 1` vs `|x| x * 2`) it DOES compile —
+    // non-capturing closures coerce to the same fn pointer, `fn(i32) -> i32`.
     // Fix: use Box<dyn Fn(...)>
-    let f = pick(true);
-    println!("pick(true)(5) = {}", f(5));
-    let f = pick(false);
-    println!("pick(false)(5) = {}", f(5));
+    let f = pick(true, 2);
+    println!("pick(true, 2)(5) = {}", f(5));
+    let f = pick(false, 2);
+    println!("pick(false, 2)(5) = {}", f(5));
 }
 
 fn call_fn<F: Fn()>(f: F) { f(); }
@@ -95,6 +100,6 @@ fn make_adder(n: i32) -> impl Fn(i32) -> i32 {
     move |x| x + n
 }
 
-fn pick(flag: bool) -> Box<dyn Fn(i32) -> i32> {
-    if flag { Box::new(|x| x + 1) } else { Box::new(|x| x * 2) }
+fn pick(flag: bool, n: i32) -> Box<dyn Fn(i32) -> i32> {
+    if flag { Box::new(move |x| x + n) } else { Box::new(move |x| x * n) }
 }

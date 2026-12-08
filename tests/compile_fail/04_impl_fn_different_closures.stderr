@@ -1,0 +1,22 @@
+error[E0308]: `if` and `else` have incompatible types
+ --> tests/compile_fail/04_impl_fn_different_closures.rs:3:39
+  |
+3 |     if flag { move |x| x + n } else { move |x| x * n }
+  |               --------------          ^^^^^^^^^^^^^^ expected closure, found a different closure
+  |               |
+  |               the expected closure
+  |               expected because of this
+  |
+  = note: expected closure `{closure@$DIR/tests/compile_fail/04_impl_fn_different_closures.rs:3:15: 3:23}`
+             found closure `{closure@$DIR/tests/compile_fail/04_impl_fn_different_closures.rs:3:39: 3:47}`
+  = note: no two closures, even if identical, have the same type
+  = help: consider boxing your closure and/or using it as a trait object
+help: you could change the return type to be a boxed trait object
+  |
+2 - fn pick(flag: bool, n: i32) -> impl Fn(i32) -> i32 {
+2 + fn pick(flag: bool, n: i32) -> Box<dyn Fn(i32) -> i32> {
+  |
+help: if you change the return type to expect trait objects, box the returned expressions
+  |
+3 |     if flag { Box::new(move |x| x + n) } else { Box::new(move |x| x * n) }
+  |               +++++++++              +          +++++++++              +

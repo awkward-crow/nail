@@ -1,0 +1,17 @@
+error[E0373]: closure may outlive the current function, but it borrows `s`, which is owned by the current function
+ --> tests/compile_fail/04_spawn_without_move.rs:4:24
+  |
+4 |     std::thread::spawn(|| println!("{s}")).join().unwrap();
+  |                        ^^            - `s` is borrowed here
+  |                        |
+  |                        may outlive borrowed value `s`
+  |
+note: function requires argument type to outlive `'static`
+ --> tests/compile_fail/04_spawn_without_move.rs:4:5
+  |
+4 |     std::thread::spawn(|| println!("{s}")).join().unwrap();
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `s` (and any other referenced variables), use the `move` keyword
+  |
+4 |     std::thread::spawn(move || println!("{s}")).join().unwrap();
+  |                        ++++

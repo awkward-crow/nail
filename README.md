@@ -177,7 +177,7 @@ Use `move` to force ownership transfer — required when passing closures to
 threads:
 
 ```rust
-// COMPILE ERROR: closure may outlive s
+// COMPILE ERROR[E0373]: closure may outlive the current function, but it borrows `s`
 std::thread::spawn(|| println!("{s}"));
 
 // Fix:
@@ -196,20 +196,23 @@ A `FnOnce` parameter accepts *any* closure. An `Fn` parameter only accepts
 closures that don't mutate or consume their captures.
 
 **Returning closures.** `impl Fn(...)` in return position works when all code
-paths return the same concrete type. If branches return *different* closure
-types (which is always the case with distinct closures), use `Box<dyn Fn(...)>`:
+paths return the same concrete type. Every closure has its own type, so if
+branches return *different* closures, use `Box<dyn Fn(...)>`:
 
 ```rust
-// COMPILE ERROR: each closure is a different concrete type
-fn pick(flag: bool) -> impl Fn(i32) -> i32 {
-    if flag { |x| x + 1 } else { |x| x * 2 }
+// COMPILE ERROR[E0308]: `if` and `else` have incompatible types
+fn pick(flag: bool, n: i32) -> impl Fn(i32) -> i32 {
+    if flag { move |x| x + n } else { move |x| x * n }
 }
 
 // Fix:
-fn pick(flag: bool) -> Box<dyn Fn(i32) -> i32> {
-    if flag { Box::new(|x| x + 1) } else { Box::new(|x| x * 2) }
+fn pick(flag: bool, n: i32) -> Box<dyn Fn(i32) -> i32> {
+    if flag { Box::new(move |x| x + n) } else { Box::new(move |x| x * n) }
 }
 ```
+
+The catch: closures that capture nothing (`|x| x + 1` vs `|x| x * 2`) *do*
+compile here, because both coerce to the same fn pointer type, `fn(i32) -> i32`.
 
 ---
 
