@@ -21,7 +21,7 @@ cargo run --example 02_borrowing
 8. [Trait Objects: `dyn Trait` and Dyn Compatibility](#08--trait-objects-dyn-trait-and-dyn-compatibility)
 9. [Strings: `&str` vs `String` and UTF-8 Indexing](#09--strings-str-vs-string-and-utf-8-indexing)
 10. [Async: Lazy Futures, Sequential Await, and Send](#10--async-lazy-futures-sequential-await-and-send)
-11. [Shadowing, `#[derive]`, and `impl` vs `dyn`](#11--shadowing-derive-and-impl-vs-dyn)
+11. [Shadowing and `#[derive]`](#11--shadowing-and-derive)
 
 ---
 
@@ -520,7 +520,7 @@ instead — it yields control to the executor.
 
 ---
 
-## 11 — Shadowing, `#[derive]`, and `impl` vs `dyn`
+## 11 — Shadowing and `#[derive]`
 
 **Shadowing** creates a new binding with the same name, hiding the previous
 one. Unlike `mut`, it can change the type:
@@ -549,33 +549,6 @@ struct Point { x: i32, y: i32 }
 
 Forgetting `Debug` means `{:?}` won't compile. Forgetting `PartialEq` means
 `==` won't compile. Forgetting `Ord` means `.sort()` won't compile.
-
-**`impl Trait` vs `dyn Trait` in return position.**
-
-`impl Trait` is static dispatch: the compiler monomorphizes, generating a
-concrete implementation per call site. Zero runtime overhead, but every code
-path must return the *same* concrete type — two different closures are different
-types even when they have identical signatures.
-
-```rust
-// COMPILE ERROR: different closures are different types
-fn pick(flag: bool) -> impl Fn(i32) -> i32 {
-    if flag { |x| x + 1 } else { |x| x * 2 }
-}
-```
-
-`dyn Trait` is dynamic dispatch: a fat pointer to the concrete value plus a
-vtable. One function, any type at runtime. Use it when code paths diverge or
-when storing mixed types in a collection.
-
-```rust
-fn pick(flag: bool) -> Box<dyn Fn(i32) -> i32> {
-    if flag { Box::new(|x| x + 1) } else { Box::new(|x| x * 2) }
-}
-```
-
-`Box<dyn Fn(...)>` is a fat pointer (16 bytes on 64-bit), twice the size of a
-plain reference.
 
 ---
 

@@ -59,53 +59,9 @@ fn main() {
     let mut points = vec![Point { x: 5, y: 1 }, Point { x: 2, y: 9 }];
     points.sort(); // requires Ord — derived above
     println!("sorted points: {points:?}");
-
-    println!("\n=== impl Trait vs dyn Trait ===");
-
-    // impl Trait in return position: static dispatch.
-    //   - The compiler monomorphizes: generates a separate copy per concrete type.
-    //   - No runtime overhead. One concrete type per call site.
-    let adder = make_adder(10);
-    println!("impl Trait: make_adder(10)(5) = {}", adder(5));
-
-    // dyn Trait: dynamic dispatch via vtable.
-    //   - A single function that works with any type at runtime.
-    //   - Slight indirection cost per call.
-    let adder: Box<dyn Fn(i32) -> i32> = make_adder_boxed(10);
-    println!("dyn Trait:  make_adder(10)(5) = {}", adder(5));
-
-    // Key limitation of impl Trait: all branches must return the SAME concrete type.
-    // COMPILE ERROR: closures are different types even if they have the same signature
-    // fn either(flag: bool) -> impl Fn(i32) -> i32 {
-    //     if flag { |x| x + 1 } else { |x| x * 2 }
-    // }
-    //
-    // Fix: return Box<dyn Fn(...)> instead
-    let f = pick(true);
-    println!("pick(true)(5)  = {}", f(5)); // 6
-
-    let f = pick(false);
-    println!("pick(false)(5) = {}", f(5)); // 10
-
-    println!("\n=== Sizing ===");
-    println!("size of &i32             = {} bytes", std::mem::size_of::<&i32>());
-    println!("size of Box<dyn Fn(i32)> = {} bytes", std::mem::size_of::<Box<dyn Fn(i32) -> i32>>());
-    // Box<dyn Fn> is a fat pointer: (data ptr, vtable ptr) = 2 × pointer size
 }
 
 struct NoDerives { x: i32 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct Point { x: i32, y: i32 }
-
-fn make_adder(n: i32) -> impl Fn(i32) -> i32 {
-    move |x| x + n
-}
-
-fn make_adder_boxed(n: i32) -> Box<dyn Fn(i32) -> i32> {
-    Box::new(move |x| x + n)
-}
-
-fn pick(flag: bool) -> Box<dyn Fn(i32) -> i32> {
-    if flag { Box::new(|x| x + 1) } else { Box::new(|x| x * 2) }
-}
