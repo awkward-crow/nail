@@ -3,8 +3,7 @@ name = "nail"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
-
 [dev-dependencies]
+# tokio is only used by examples/10_async.rs and its trybuild cases.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 trybuild = "1.0.126"
