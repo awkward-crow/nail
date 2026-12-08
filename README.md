@@ -71,7 +71,7 @@ simultaneously.
 
 ```rust
 let r1 = &v;
-let r2 = &mut v;      // COMPILE ERROR while r1 is live
+let r2 = &mut v;      // COMPILE ERROR[E0502] while r1 is live
 println!("{r1:?} {r2:?}");
 ```
 
@@ -99,7 +99,7 @@ Extension does not reach through a method call, so this similar-looking line
 fails:
 
 ```rust
-// COMPILE ERROR: temporary value dropped while borrowed
+// COMPILE ERROR[E0716]: temporary value dropped while borrowed
 let s: &str = String::from("temp").as_str();
 println!("{s}");
 ```

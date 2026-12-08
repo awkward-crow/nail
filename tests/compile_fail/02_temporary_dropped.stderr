@@ -1,0 +1,15 @@
+error[E0716]: temporary value dropped while borrowed
+ --> tests/compile_fail/02_temporary_dropped.rs:3:19
+  |
+3 |     let s: &str = String::from("temporary").as_str();
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^         - temporary value is freed at the end of this statement
+  |                   |
+  |                   creates a temporary value which is freed while still in use
+4 |     println!("{s}");
+  |                - borrow later used here
+  |
+help: consider using a `let` binding to create a longer lived value
+  |
+3 ~     let binding = String::from("temporary");
+4 ~     let s: &str = binding.as_str();
+  |

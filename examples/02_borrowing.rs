@@ -8,7 +8,8 @@ fn main() {
 
     let mut v = vec![1, 2, 3];
 
-    // COMPILE ERROR: cannot borrow `v` as mutable because it is also borrowed as immutable
+    // COMPILE ERROR[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+    // (checked by tests/compile_fail/02_shared_and_mut_borrow.rs)
     // let r1 = &v;
     // let r2 = &mut v;
     // println!("{r1:?} {r2:?}");
@@ -57,6 +58,7 @@ fn main() {
     // Extension does NOT apply when the borrow comes from a method call on the
     // temporary — the String is freed at the `;` and `s` would dangle.
     // COMPILE ERROR[E0716]: temporary value dropped while borrowed
+    // (checked by tests/compile_fail/02_temporary_dropped.rs)
     // let s: &str = String::from("temporary").as_str();
     // println!("{s}");
 

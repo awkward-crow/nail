@@ -1,0 +1,9 @@
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> tests/compile_fail/02_shared_and_mut_borrow.rs:5:14
+  |
+4 |     let r1 = &v;
+  |              -- immutable borrow occurs here
+5 |     let r2 = &mut v;
+  |              ^^^^^^ mutable borrow occurs here
+6 |     println!("{r1:?} {r2:?}");
+  |                -- immutable borrow later used here
