@@ -25,9 +25,10 @@ fn main() {
     let text = String::from("hello");
     let _w = Wrapper { s: &text };
 
-    // COMPILE ERROR: Wrapper<'_> doesn't satisfy 'static
+    // COMPILE ERROR[E0597]: `text` does not live long enough
+    // (the 'static bound forces the borrow of `text` to be 'static;
+    //  checked by tests/compile_fail/03_wrapper_not_static.rs)
     // needs_static(&_w);
-    // ^ error: `text` does not live long enough / Wrapper<'_>: 'static not satisfied
 
     println!("\n=== Why 'static Matters: Threads ===");
 
@@ -43,7 +44,8 @@ fn main() {
     handle.join().unwrap();
 
     // Without `move`, the closure borrows `data` — not 'static — and won't compile:
-    // COMPILE ERROR: closure may outlive the current function
+    // COMPILE ERROR[E0373]: closure may outlive the current function, but it borrows `data`
+    // (checked by tests/compile_fail/03_spawn_without_move.rs)
     // let handle = std::thread::spawn(|| println!("{data}"));
 
     println!("\n=== Lifetime Elision ===");

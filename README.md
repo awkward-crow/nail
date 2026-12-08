@@ -133,7 +133,7 @@ A struct that holds a *non-static* reference does not satisfy `'static`:
 struct Wrapper<'a> { s: &'a str }
 
 let text = String::from("hello");
-// needs_static(&Wrapper { s: &text }); // COMPILE ERROR: `text` does not live long enough
+// needs_static(&Wrapper { s: &text }); // COMPILE ERROR[E0597]: `text` does not live long enough
 ```
 
 Note that it depends on the reference, not the type: `Wrapper { s: "hi" }` is

@@ -1,0 +1,17 @@
+error[E0373]: closure may outlive the current function, but it borrows `data`, which is owned by the current function
+ --> tests/compile_fail/03_spawn_without_move.rs:4:37
+  |
+4 |     let handle = std::thread::spawn(|| println!("{data}"));
+  |                                     ^^            ---- `data` is borrowed here
+  |                                     |
+  |                                     may outlive borrowed value `data`
+  |
+note: function requires argument type to outlive `'static`
+ --> tests/compile_fail/03_spawn_without_move.rs:4:18
+  |
+4 |     let handle = std::thread::spawn(|| println!("{data}"));
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `data` (and any other referenced variables), use the `move` keyword
+  |
+4 |     let handle = std::thread::spawn(move || println!("{data}"));
+  |                                     ++++

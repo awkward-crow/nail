@@ -1,0 +1,17 @@
+error[E0597]: `text` does not live long enough
+  --> tests/compile_fail/03_wrapper_not_static.rs:10:26
+   |
+ 9 |     let text = String::from("hello");
+   |         ---- binding `text` declared here
+10 |     let w = Wrapper { s: &text };
+   |                          ^^^^^ borrowed value does not live long enough
+11 |     needs_static(&w);
+   |     ---------------- argument requires that `text` is borrowed for `'static`
+12 | }
+   | - `text` dropped here while still borrowed
+   |
+note: requirement that the value outlives `'static` introduced here
+  --> tests/compile_fail/03_wrapper_not_static.rs:2:20
+   |
+ 2 | fn needs_static<T: 'static>(_val: &T) {}
+   |                    ^^^^^^^
