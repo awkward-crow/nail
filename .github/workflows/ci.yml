@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the toolchain pinned in rust-toolchain.toml.
+      - name: Install toolchain
+        run: rustup toolchain install
+
+      - name: Build
+        run: cargo build --locked --all-targets
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Includes the trybuild compile-fail snapshots.
+      - name: Test
+        run: cargo test --locked
+
+      - name: Run examples
+        run: |
+          for f in examples/*.rs; do
+            name=$(basename "$f" .rs)
+            echo "::group::$name"
+            cargo run --locked --quiet --example "$name"
+            echo "::endgroup::"
+          done
