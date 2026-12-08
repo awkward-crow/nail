@@ -1,0 +1,21 @@
+error[E0382]: borrow of moved value: `s5`
+ --> tests/compile_fail/01_moved_into_fn.rs:9:16
+  |
+7 |     let s5 = String::from("moved into fn");
+  |         -- move occurs because `s5` has type `String`, which does not implement the `Copy` trait
+8 |     takes_ownership(s5);
+  |                     -- value moved here
+9 |     println!("{s5}");
+  |                ^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `takes_ownership` to borrow instead if owning the value isn't necessary
+ --> tests/compile_fail/01_moved_into_fn.rs:2:23
+  |
+2 | fn takes_ownership(s: String) {
+  |    ---------------    ^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function
+help: consider cloning the value if the performance cost is acceptable
+  |
+8 |     takes_ownership(s5.clone());
+  |                       ++++++++

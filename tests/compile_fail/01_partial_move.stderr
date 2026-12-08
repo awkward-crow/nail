@@ -1,0 +1,10 @@
+error[E0382]: use of partially moved value: `p`
+  --> tests/compile_fail/01_partial_move.rs:14:18
+   |
+12 |     let a = p.a;
+   |             --- value partially moved here
+13 |     println!("{a} {}", p.b);
+14 |     let _whole = p;
+   |                  ^ value used here after partial move
+   |
+   = note: partial move occurs because `p.a` has type `String`, which does not implement the `Copy` trait

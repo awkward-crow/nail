@@ -55,7 +55,7 @@ individually.
 let p = Pair { a: String::from("alpha"), b: String::from("beta") };
 let a = p.a;          // partial move
 println!("{}", p.b);  // OK — p.b is still there
-// println!("{p:?}"); // COMPILE ERROR: p is partially moved
+// let _whole = p;     // COMPILE ERROR[E0382]: use of partially moved value
 ```
 
 Fix: destructure the whole struct at once, or `.clone()` the field before
