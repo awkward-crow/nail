@@ -56,7 +56,8 @@ fn main() {
     // Arithmetic between usize and u64 requires an explicit cast
     let idx: usize = 5;
     let val: u64 = 100;
-    // COMPILE ERROR: cannot add `usize` to `u64`
+    // COMPILE ERROR[E0277]: cannot add `u64` to `usize` (plus E0308 mismatched types)
+    // (checked by tests/compile_fail/05_usize_plus_u64.rs)
     // let _sum = idx + val;
     let sum = idx as u64 + val;
     println!("idx as u64 + val = {sum}");
