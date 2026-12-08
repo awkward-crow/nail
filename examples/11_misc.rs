@@ -25,9 +25,10 @@ fn main() {
     println!("outer y = {y}"); // "outer" — inner shadow is gone
 
     // This is different from mut: shadowing allows type changes, mut does not.
-    // COMPILE ERROR: can't change type via mutation
+    // COMPILE ERROR[E0308]: mismatched types (expected integer, found `&str`)
+    // (checked by tests/compile_fail/11_mut_cannot_change_type.rs)
     // let mut z = 5;
-    // z = "hello"; // mismatched types
+    // z = "hello";
 
     // But shadowing allows it:
     let z = 5;
@@ -39,12 +40,15 @@ fn main() {
     // Without derives, you can't print, compare, clone, or hash a type.
     let _a = NoDerives { x: 1 };
 
-    // COMPILE ERROR: `NoDerives` doesn't implement `Debug`
+    // COMPILE ERROR[E0277]: `NoDerives` doesn't implement `Debug`
+    // (checked by tests/compile_fail/11_missing_debug.rs)
     // println!("{:?}", _a);
 
-    // COMPILE ERROR: `NoDerives` doesn't implement `PartialEq`
+    // COMPILE ERROR[E0369]: binary operation `==` cannot be applied to type `NoDerives`
+    // (checked by tests/compile_fail/11_missing_partialeq.rs)
     // let _b = NoDerives { x: 1 };
-    // assert_eq!(_a, _b);
+    // let _same = _a == _b;
+    // (`assert_eq!(_a, _b)` would also fail for missing `Debug`: it prints both values.)
 
     // With derives, all of this works:
     let p1 = Point { x: 3, y: 4 };

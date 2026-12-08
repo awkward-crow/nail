@@ -1,0 +1,7 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/11_mut_cannot_change_type.rs:4:9
+  |
+3 |     let mut z = 5;
+  |                 - expected due to this value
+4 |     z = "hello";
+  |         ^^^^^^^ expected integer, found `&str`
