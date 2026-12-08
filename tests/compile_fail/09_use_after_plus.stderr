@@ -1,0 +1,16 @@
+error[E0382]: borrow of moved value: `s3`
+ --> tests/compile_fail/09_use_after_plus.rs:7:16
+  |
+3 |     let s3 = String::from("Hello");
+  |         -- move occurs because `s3` has type `String`, which does not implement the `Copy` trait
+4 |     let s4 = String::from(", world");
+5 |     let s5 = s3 + &s4;
+  |              -- value moved here
+6 |     println!("{s5}");
+7 |     println!("{s3}");
+  |                ^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+5 |     let s5 = s3.clone() + &s4;
+  |                ++++++++

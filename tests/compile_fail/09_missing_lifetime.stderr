@@ -1,0 +1,16 @@
+error[E0106]: missing lifetime specifier
+ --> tests/compile_fail/09_missing_lifetime.rs:2:13
+  |
+2 | fn bad() -> &str {
+  |             ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from
+help: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`
+  |
+2 | fn bad() -> &'static str {
+  |              +++++++
+help: instead, you are more likely to want to return an owned value
+  |
+2 - fn bad() -> &str {
+2 + fn bad() -> String {
+  |

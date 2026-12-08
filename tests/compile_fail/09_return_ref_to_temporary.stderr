@@ -1,0 +1,8 @@
+error[E0515]: cannot return reference to temporary value
+ --> tests/compile_fail/09_return_ref_to_temporary.rs:3:5
+  |
+3 |     &String::from("temp")
+  |     ^--------------------
+  |     ||
+  |     |temporary value created here
+  |     returns a reference to data owned by the current function

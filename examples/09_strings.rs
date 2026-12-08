@@ -21,11 +21,13 @@ fn main() {
     // COMPILE ERROR[E0106]: missing lifetime specifier
     // fn bad() -> &str { &String::from("temp") }
     // ^ with no input reference, elision has nothing to tie the output to.
+    //   (checked by tests/compile_fail/09_missing_lifetime.rs)
     //
     // "Fixing" that by writing `-> &'static str` just reveals the real problem:
     // COMPILE ERROR[E0515]: cannot return reference to temporary value
     // fn bad() -> &'static str { &String::from("temp") }
     // ^ the String is dropped when the function returns, so the &str would dangle.
+    //   (checked by tests/compile_fail/09_return_ref_to_temporary.rs)
 
     // Fix: return an owned String, or accept and return &str from a parameter
     println!("greeting: {}", greet("world"));
@@ -87,7 +89,9 @@ fn main() {
     let s4 = String::from(", world");
     let s5 = s3 + &s4; // s3 is moved here; s4 is borrowed
     println!("concatenated: {s5}");
-    // println!("{s3}"); // COMPILE ERROR: s3 was moved
+    // COMPILE ERROR[E0382]: borrow of moved value: `s3`
+    // (checked by tests/compile_fail/09_use_after_plus.rs)
+    // println!("{s3}");
 
     // format! is cleaner for multiple parts and doesn't consume anything:
     let a = String::from("tic");
