@@ -44,11 +44,12 @@ async fn main() {
 
     println!("\n=== Rc Is Not Send — Won't Compile in spawn ===");
 
-    // COMPILE ERROR: `Rc` cannot be sent between threads safely
+    // COMPILE ERROR (no error code): future cannot be sent between threads safely
+    // (checked by tests/compile_fail/10_rc_in_spawn.rs)
     // use std::rc::Rc;
     // let rc = Rc::new(42);
     // tokio::spawn(async move {
-    //     println!("{rc}"); // ERROR: future is not `Send`
+    //     println!("{rc}"); // captured `Rc<i32>` is not `Send`
     // });
     //
     // Fix: use Arc instead of Rc for shared ownership across tasks.
@@ -63,7 +64,9 @@ async fn main() {
     // Holding a non-Send type across an .await point makes the whole future non-Send.
     // This is a compile-time check, not a runtime one.
     //
-    // COMPILE ERROR: future cannot be sent between threads safely
+    // The async fn itself compiles; the error appears where `Send` is required:
+    // COMPILE ERROR (no error code): future cannot be sent between threads safely
+    // (checked by tests/compile_fail/10_rc_across_await.rs)
     // async fn holds_rc_across_await() {
     //     let rc = std::rc::Rc::new(42);
     //     tokio::time::sleep(Duration::ZERO).await; // rc is held across this point

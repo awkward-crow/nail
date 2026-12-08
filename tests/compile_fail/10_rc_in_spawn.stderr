@@ -1,0 +1,22 @@
+error: future cannot be sent between threads safely
+ --> tests/compile_fail/10_rc_in_spawn.rs:7:5
+  |
+7 | /     tokio::spawn(async move {
+8 | |         println!("{rc}");
+9 | |     })
+  | |______^ future created by async block is not `Send`
+  |
+  = help: within `{async block@$DIR/tests/compile_fail/10_rc_in_spawn.rs:7:18: 7:28}`, the trait `Send` is not implemented for `Rc<i32>`
+note: captured value is not `Send`
+ --> tests/compile_fail/10_rc_in_spawn.rs:8:20
+  |
+8 |         println!("{rc}");
+  |                    ^^ has type `Rc<i32>` which is not `Send`
+note: required by a bound in `tokio::spawn`
+ --> $CARGO/tokio-$VERSION/src/task/spawn.rs
+  |
+  |     pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
+  |            ----- required by a bound in this function
+  |     where
+  |         F: Future + Send + 'static,
+  |                     ^^^^ required by this bound in `spawn`

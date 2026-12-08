@@ -499,13 +499,18 @@ Use `Arc` for shared ownership across tasks.
 non-`Send`, even if that type is only used before the await:
 
 ```rust
-// COMPILE ERROR: future is not Send
 async fn bad() {
     let rc = Rc::new(42);
     some_async_fn().await; // rc is held across this await
     println!("{rc}");
 }
+
+// COMPILE ERROR: future cannot be sent between threads safely
+tokio::spawn(bad());
 ```
+
+Defining `bad` compiles fine; the error appears only where the future must be
+`Send`, such as `tokio::spawn`. Awaiting it directly in the current task works.
 
 Fix: drop the non-`Send` value in a nested block before the `.await`.
 
